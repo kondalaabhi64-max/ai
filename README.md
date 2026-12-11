@@ -1,28 +1,25 @@
-# AgentGenesis
+# AgentGenesis v0.2
+Prompt-to-agent engineering studio: build a bounded graph, execute it, evaluate explicit fixtures, compare candidates and export JSON.
 
-Prompt-to-agent factory: generate a validated workflow specification, then execute it through a bounded tool registry and an optional language model.
+## Run
+Python 3.10+; standard library only.
+    python server.py
+Open http://127.0.0.1:8000. Offline supports research drafts, extractive summaries and word-count templates, not general AI generation. The original CLI remains available (python agentgenesis.py --help).
 
-## Phase 1
+    python -m unittest discover -s tests -v
+    python benchmark.py
 
-This is a local CLI foundation, not a deployed platform. The offline demo builds a deterministic source-inventory workflow. Live mode requires an OpenAI-compatible API endpoint, model and API key. Source inventory does not verify factual claims or retrieve web pages. No generated code is executed, and arbitrary tool calls are rejected.
+## Live mode
+Set environment variables in your terminal or hosting provider; .env.example is not automatically loaded. AGENTGENESIS_API_URL (trusted HTTPS OpenAI-compatible chat-completions endpoint supporting max_tokens), AGENTGENESIS_API_KEY, AGENTGENESIS_MODEL, AGENTGENESIS_ACCESS_TOKEN (strong random secret). Enter the access token in the dashboard; provider key stays server-side. Calls may incur charges. Live provider compatibility requires testing. Scholarly lookup uses the fixed Crossref works endpoint; metadata is not claim verification. Both modes are token-gated.
 
-Python 3.10+; no third-party dependencies.
+## Architecture
+Discover allowed tools, generate graph, validate topological ordering and output reachability, execute role-labelled nodes in dependency order, evaluate substring assertions, generate up to three designs with prior feedback, and select by fixture pass count then model calls, reported tokens and elapsed time. Model calls limited to 12 per API request. No guarantee of global optimality. Graph roles are model/tool steps, not independent processes. JSON export requires this runtime.
 
-```bash
-python agentgenesis.py build "Create an AI agent that researches a topic and generates a detailed report with verified sources" --offline --out research.json
-python agentgenesis.py run research.json --input "Topic: solar energy" --offline
-python -m unittest discover -s tests -v
-```
+## Deploy
+Docker: docker build -t agentgenesis . then docker run --rm -p 127.0.0.1:8000:8000 agentgenesis. Do not expose the local server publicly. Vercel: Other framework, public assets and api/agent.py. No secrets for offline mode. Set provider spending limits and secure credentials for live use. Function timeouts may interrupt complex workflows. Before production add accounts, per-user quotas, persistence, monitoring and independent security review.
 
-Live configuration (PowerShell):
-```powershell
-$env:AGENTGENESIS_API_URL = "https://api.openai.com/v1/chat/completions"
-$env:AGENTGENESIS_API_KEY = "<your API key>"
-$env:AGENTGENESIS_MODEL = "<a model available to your account>"
-python agentgenesis.py build "Create a study assistant" --out study.json
-python agentgenesis.py run study.json --input "Explain photosynthesis"
-```
+## Research
+benchmark.py is a smoke benchmark, not novelty evidence. Record wall time, fixture passes and provider-reported tokens/calls (not actual dollar costs). For publication compare with a fixed single-model baseline on held-out diverse tasks using identical models, budgets and blinded scoring, including citation entailment. Repeat runs and report uncertainty. Do not repair on held-out tests.
 
-Never commit API keys. Live mode sends prompts and supplied inputs to the configured provider and may incur charges. Use only trusted provider endpoints. The offline research demo accepts a JSON input with `topic` and `sources` (each with `title`, `url`, `excerpt`). URLs and excerpts are user-supplied, not independently verified.
-
-Next: real search adapters, evidence verification, automated evaluation and repair, architecture optimization, sandboxed code export, and a web dashboard.
+## Limitations
+No arbitrary code generation/execution, full-text evidence verification, external MCP discovery, scheduling, Supabase or production multi-tenant persistence. No stored prompts in application code. Live model and Crossref require separate integration tests. Experimental MVP, not production service.
