@@ -1,10 +1,10 @@
-# AgentGenesis v0.2
+# AgentGenesis v0.3
 Prompt-to-agent engineering studio: build a bounded graph, execute it, evaluate explicit fixtures, compare candidates and export JSON.
 
 ## Run
 Python 3.10+; standard library only.
     python server.py
-Open http://127.0.0.1:8000. Offline supports research drafts, extractive summaries and word-count templates, not general AI generation. The original CLI remains available (python agentgenesis.py --help).
+Open http://127.0.0.1:8000. Offline supports eight templates: research drafts, content audits, CSV statistics, checklists, extractive summaries, keyword extraction, word counts and contact pattern masking, not general AI generation. The original CLI remains available (python agentgenesis.py --help).
 
     python -m unittest discover -s tests -v
     python benchmark.py
@@ -23,3 +23,6 @@ benchmark.py is a smoke benchmark, not novelty evidence. Record wall time, fixtu
 
 ## Limitations
 No arbitrary code generation/execution, full-text evidence verification, external MCP discovery, scheduling, Supabase or production multi-tenant persistence. No stored prompts in application code. Live model and Crossref require separate integration tests. Experimental MVP, not production service.
+
+## Studio interface
+Responsive studio with interactive dependency graph, node inspector, JSON editor and import, local saved-agent library, execution trace, local run metadata history, evaluation and candidate comparison, and light/dark theme. Local saved prompts/specs are stored in browser localStorage; access tokens remain in memory. Contact masking is heuristic and does not guarantee anonymization. No cloud database or multi-user accounts.

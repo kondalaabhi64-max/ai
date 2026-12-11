@@ -1,6 +1,6 @@
 import hmac,json,os
 from http.server import BaseHTTPRequestHandler
-from factory import Model,build,run,optimize,catalog
+from factory import Model,build,run,optimize,catalog,validate,evaluate
 def dispatch(body,token=""):
     if not isinstance(body,dict): raise ValueError("JSON object required")
     live,network=body.get("live",False),body.get("network",False)
@@ -11,6 +11,8 @@ def dispatch(body,token=""):
     model=Model() if live else None
     action=body.get("action")
     if action=="build": return {"spec":build(body.get("prompt"),model,network),"tools":catalog(network)}
+    if action=="validate": return {"spec":validate(body.get("spec"),network,live)}
+    if action=="evaluate": return evaluate(body.get("spec"),body.get("cases"),model,network)
     if action=="run": return run(body.get("spec"),body.get("input"),model,network)
     if action=="optimize": return optimize(body.get("prompt"),body.get("cases"),model,network,body.get("attempts",2))
     raise ValueError("Unknown action")
@@ -24,7 +26,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length",str(len(raw)))
         self.end_headers();self.wfile.write(raw)
     def do_GET(self):
-        self.reply(200,{"status":"ok","version":"0.2","tools":catalog()})
+        self.reply(200,{"status":"ok","version":"0.3","tools":catalog()})
     def do_POST(self):
         try:
             if self.headers.get("Content-Type","").split(";")[0]!="application/json": raise ValueError("JSON required")
